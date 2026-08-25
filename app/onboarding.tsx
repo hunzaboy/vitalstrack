@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { View, StyleSheet } from 'react-native';
 import { router } from 'expo-router';
+import { useObserve } from 'expo-observe';
 import { Ionicons } from '@expo/vector-icons';
 import { Field } from '../components/Field';
 import { ChoicePicker } from '../components/ChoicePicker';
@@ -23,6 +24,11 @@ const DEFAULT_TARGETS: Record<GlucoseUnit, { low: string; high: string }> = {
 export default function Onboarding() {
   const { colors } = useAccessibility();
   const snackbar = useSnackbar();
+  const { markInteractive } = useObserve();
+
+  useEffect(() => {
+    markInteractive();
+  }, [markInteractive]);
 
   const [name, setName] = useState('');
   const [dob, setDob] = useState<string | null>(null);

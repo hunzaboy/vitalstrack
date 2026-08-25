@@ -1,6 +1,7 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { View, Image, StyleSheet } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
+import { useObserve } from 'expo-observe';
 import { LineChart } from 'react-native-gifted-charts';
 import { Ionicons } from '@expo/vector-icons';
 import { Button } from '../../components/Button';
@@ -16,10 +17,17 @@ import type { Reading, Profile } from '../../lib/types';
 
 export default function Dashboard() {
   const { colors } = useAccessibility();
+  const { markInteractive } = useObserve();
   const [recent, setRecent] = useState<Reading[]>([]);
   const [profile, setProfile] = useState<Profile | null>(null);
   const [loaded, setLoaded] = useState(false);
   const [chartWidth, setChartWidth] = useState(0);
+
+  useEffect(() => {
+    if (loaded) {
+      markInteractive();
+    }
+  }, [loaded, markInteractive]);
 
   useFocusEffect(
     useCallback(() => {

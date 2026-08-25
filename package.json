@@ -18,6 +18,7 @@
     "expo-linear-gradient": "~57.0.1",
     "expo-linking": "~57.0.7",
     "expo-notifications": "~57.0.13",
+    "expo-observe": "~57.0.16",
     "expo-print": "~57.0.1",
     "expo-router": "~57.0.15",
     "expo-sharing": "~57.0.14",

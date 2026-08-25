@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { View, ActivityIndicator } from 'react-native';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
+import { Observe, ObserveRoot, useObserve } from 'expo-observe';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { useFonts, Inter_400Regular, Inter_700Bold } from '@expo-google-fonts/inter';
@@ -10,10 +11,15 @@ import { colors, fontFamily, fontSize } from '../lib/theme';
 import { AccessibilityProvider } from '../lib/accessibility';
 import { SnackbarProvider } from '../components/Snackbar';
 
-export default function RootLayout() {
+Observe.configure({
+  integrations: { 'expo-router': true },
+});
+
+function RootLayout() {
   const [ready, setReady] = useState(false);
   const [initialLargeText, setInitialLargeText] = useState(false);
   const [fontsLoaded] = useFonts({ Inter_400Regular, Inter_700Bold });
+  const { markInteractive } = useObserve();
 
   useEffect(() => {
     getDatabase()
@@ -24,6 +30,12 @@ export default function RootLayout() {
       })
       .catch(() => setReady(true));
   }, []);
+
+  useEffect(() => {
+    if (ready && fontsLoaded) {
+      markInteractive();
+    }
+  }, [ready, fontsLoaded, markInteractive]);
 
   if (!ready || !fontsLoaded) {
     return (
@@ -84,3 +96,5 @@ export default function RootLayout() {
     </GestureHandlerRootView>
   );
 }
+
+export default ObserveRoot.wrap(RootLayout);
