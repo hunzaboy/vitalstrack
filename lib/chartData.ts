@@ -2,6 +2,7 @@ import { formatTime } from './datetime';
 import { statusColor } from './theme';
 import { getReadingStatus } from './types';
 import type { GlucoseUnit, Reading } from './types';
+import type { BloodPressureEntry } from './types';
 
 /** The whole control surface: two views, one toggle. */
 export type ChartView = 'days' | 'time';
@@ -230,4 +231,56 @@ export function rangeStats(
     inRangeCount: inRange,
     highCount: high,
   };
+}
+
+export interface BloodPressureChartPoint extends ChartDataPoint {
+  systolic?: number;
+  diastolic?: number;
+}
+
+export interface BloodPressureStats {
+  count: number;
+  averageSystolic: number;
+  averageDiastolic: number;
+}
+
+export function bloodPressureStats(entries: BloodPressureEntry[]): BloodPressureStats | null {
+  if (entries.length === 0) return null;
+  return {
+    count: entries.length,
+    averageSystolic: entries.reduce((sum, entry) => sum + entry.systolic, 0) / entries.length,
+    averageDiastolic: entries.reduce((sum, entry) => sum + entry.diastolic, 0) / entries.length,
+  };
+}
+
+export function bloodPressureToLineData(
+  entries: BloodPressureEntry[],
+  view: ChartView = 'time'
+): BloodPressureChartPoint[] {
+  const sorted = [...entries].sort(
+    (a, b) => new Date(a.date).getTime() - new Date(b.date).getTime()
+  );
+  const byDay = new Map<string, BloodPressureEntry[]>();
+  for (const entry of sorted) {
+    const date = new Date(entry.date);
+    const key = dayKey(date);
+    byDay.set(key, [...(byDay.get(key) ?? []), entry]);
+  }
+
+  return sorted.map((entry) => {
+    const dayEntries = byDay.get(dayKey(new Date(entry.date))) ?? [];
+    const entryIndex = dayEntries.indexOf(entry);
+    const labelledIndex = Math.floor((dayEntries.length - 1) / 2);
+
+    return {
+      label: view === 'time' ? formatTime(entry.date) : dayLabel(new Date(entry.date)),
+      timestamp: entry.date,
+      context: 'Blood pressure',
+      readingCount: 1,
+      systolic: entry.systolic,
+      diastolic: entry.diastolic,
+      value: entry.systolic,
+      ...(view === 'days' && entryIndex !== labelledIndex ? { label: '' } : {}),
+    };
+  });
 }

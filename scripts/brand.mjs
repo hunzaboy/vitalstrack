@@ -1,5 +1,5 @@
 /**
- * SugarTrack brand primitives.
+ * VitalsTrack brand primitives.
  *
  * Everything here is vector (SVG paths) or text rendered from the Inter TTFs that
  * ship in node_modules, so every asset is generated crisp at its final size

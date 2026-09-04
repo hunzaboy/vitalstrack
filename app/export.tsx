@@ -7,11 +7,13 @@ import { Screen } from '../components/Screen';
 import { AppText } from '../components/Typography';
 import { useSnackbar } from '../components/Snackbar';
 import { listReadingsInRange, listReadings } from '../lib/readings';
+import { listBloodPressureEntries, listBloodPressureEntriesInRange } from '../lib/bloodPressure';
 import { getProfile } from '../lib/db';
-import { prepareReadingsPdf } from '../lib/export';
+import { prepareBloodPressurePdf, prepareReadingsPdf } from '../lib/export';
 import { useExportDelivery } from '../lib/useExportDelivery';
 import { useAccessibility } from '../lib/accessibility';
 import { cardShadow, iconSize, radius, spacing } from '../lib/theme';
+import type { BloodPressureEntry, Reading } from '../lib/types';
 
 type RangeOption = '7' | '30' | '90' | 'all';
 
@@ -29,24 +31,39 @@ export default function ExportScreen() {
   const [range, setRange] = useState<RangeOption>('30');
   const [busy, setBusy] = useState(false);
 
-  const getReadingsForRange = async () => {
-    if (range === 'all') return listReadings();
+  function getReadingsForRange(kind: 'blood_sugar'): Promise<Reading[]>;
+  function getReadingsForRange(kind: 'blood_pressure'): Promise<BloodPressureEntry[]>;
+  async function getReadingsForRange(kind: 'blood_sugar' | 'blood_pressure') {
+    if (range === 'all') {
+      return kind === 'blood_sugar' ? listReadings() : listBloodPressureEntries();
+    }
     const days = parseInt(range, 10);
     const start = new Date();
     start.setDate(start.getDate() - days);
-    return listReadingsInRange(start.toISOString(), new Date().toISOString());
-  };
+    return kind === 'blood_sugar'
+      ? listReadingsInRange(start.toISOString(), new Date().toISOString())
+      : listBloodPressureEntriesInRange(start.toISOString(), new Date().toISOString());
+  }
 
-  const run = async () => {
+  const run = async (kind: 'blood_sugar' | 'blood_pressure') => {
     setBusy(true);
     try {
-      const readings = await getReadingsForRange();
-      if (readings.length === 0) {
-        snackbar.show('There are no readings in this date range.', { kind: 'error' });
-        return;
+      const profile = await getProfile();
+      if (kind === 'blood_sugar') {
+        const readings = await getReadingsForRange(kind);
+        if (readings.length === 0) {
+          snackbar.show('There are no blood sugar readings in this date range.', { kind: 'error' });
+          return;
+        }
+        await deliver(await prepareReadingsPdf(readings, profile), 'Blood sugar PDF report');
+      } else {
+        const bloodPressure = await getReadingsForRange(kind);
+        if (bloodPressure.length === 0) {
+          snackbar.show('There are no blood pressure readings in this date range.', { kind: 'error' });
+          return;
+        }
+        await deliver(await prepareBloodPressurePdf(bloodPressure, profile), 'Blood pressure PDF report');
       }
-      const prepared = await prepareReadingsPdf(readings, await getProfile());
-      await deliver(prepared, 'PDF report');
     } catch (error) {
       snackbar.show(
         error instanceof Error ? error.message : 'Could not save the file. Please try again.',
@@ -65,23 +82,29 @@ export default function ExportScreen() {
           A report you control
         </AppText>
         <AppText variant="body" tone="muted">
-          Choose a folder on your phone. Nothing is uploaded by SugarTrack.
+          Choose a folder on your phone. Nothing is uploaded by VitalsTrack.
         </AppText>
       </View>
 
       <View style={[styles.optionsCard, { backgroundColor: colors.surface }]}>
         <ChoicePicker label="Date range" choices={RANGE_CHOICES} value={range} onChange={setRange} />
 
-        {/* One export, not two. The CSV was a second path to maintain for a
-            file most people could not open on a phone, while the report the
-            doctor actually reads is the PDF. */}
         <Button
-          title="Save PDF report"
+          title="Save blood sugar PDF"
           icon="document-text-outline"
-          onPress={run}
+          onPress={() => run('blood_sugar')}
           loading={busy}
           disabled={busy}
-          hint="Grouped by day, ready to show or email to your doctor"
+          hint="Save a blood sugar report grouped by day"
+        />
+        <Button
+          title="Save blood pressure PDF"
+          icon="document-text-outline"
+          onPress={() => run('blood_pressure')}
+          loading={busy}
+          disabled={busy}
+          hint="Save a blood pressure report grouped by day"
+          style={styles.secondButton}
         />
       </View>
     </Screen>
@@ -105,5 +128,8 @@ const styles = StyleSheet.create({
     borderRadius: radius.lg,
     padding: spacing.md,
     ...cardShadow,
+  },
+  secondButton: {
+    marginTop: spacing.sm,
   },
 });

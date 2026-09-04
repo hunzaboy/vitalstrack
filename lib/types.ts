@@ -68,6 +68,14 @@ export interface BpEntry {
   date: string;
 }
 
+export interface BloodPressureEntry extends BpEntry {
+  note: string | null;
+}
+
+export type HealthLogEntry =
+  | { kind: 'blood_sugar'; entry: Reading }
+  | { kind: 'blood_pressure'; entry: BloodPressureEntry };
+
 export type ReadingStatus = 'low' | 'in_range' | 'high';
 
 export function getReadingStatus(

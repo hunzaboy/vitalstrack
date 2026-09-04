@@ -3,9 +3,9 @@ import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "SugarTrack — Download the App",
+  title: "VitalsTrack — Download the App",
   description:
-    "A free Android logbook for blood sugar. No account, no internet, no cloud — everything stays on the phone.",
+    "A free Android logbook for blood sugar and blood pressure. No account, no internet, no cloud — everything stays on the phone.",
   icons: { icon: "/icon.png" },
 };
 

@@ -85,6 +85,10 @@ function RootLayout() {
                 name="reading/[id]"
                 options={{ presentation: 'modal', headerShown: true, title: 'Edit reading' }}
               />
+              <Stack.Screen
+                name="blood-pressure/[id]"
+                options={{ presentation: 'modal', headerShown: true, title: 'Edit blood pressure' }}
+              />
               <Stack.Screen name="medications" options={{ headerShown: true, title: 'Medications' }} />
               <Stack.Screen name="a1c" options={{ headerShown: true, title: 'A1C log' }} />
               <Stack.Screen name="export" options={{ headerShown: true, title: 'Export for doctor' }} />

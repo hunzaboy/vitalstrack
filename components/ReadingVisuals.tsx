@@ -3,7 +3,7 @@ import { AppText, Caption } from './Typography';
 import { useAccessibility } from '../lib/accessibility';
 import { cardShadow, fontSize, radius, spacing, statusColor } from '../lib/theme';
 import { getReadingStatus, READING_CONTEXTS } from '../lib/types';
-import type { Reading, ReadingStatus } from '../lib/types';
+import type { BloodPressureEntry, Reading, ReadingStatus } from '../lib/types';
 import { formatReadingTimestamp } from '../lib/datetime';
 
 interface StatusChipProps {
@@ -121,6 +121,47 @@ export function ReadingCard({
       {reading.note ? (
         <AppText variant="body" numberOfLines={2} style={styles.note}>
           {reading.note}
+        </AppText>
+      ) : null}
+    </View>
+  );
+}
+
+interface BloodPressureCardProps {
+  entry: BloodPressureEntry;
+  hero?: boolean;
+}
+
+export function BloodPressureCard({ entry, hero = false }: BloodPressureCardProps) {
+  const { scale, colors } = useAccessibility();
+
+  return (
+    <View
+      style={[
+        styles.card,
+        { backgroundColor: colors.surface },
+        hero && styles.heroCard,
+      ]}
+    >
+      <View style={styles.cardTopRow}>
+        <Caption style={styles.timestamp}>{formatReadingTimestamp(entry.date)}</Caption>
+        <AppText variant="caption" bold>
+          Blood pressure
+        </AppText>
+      </View>
+      <View style={styles.valueRow}>
+        <AppText
+          bold
+          variant={hero ? 'hero' : 'display'}
+          style={{ lineHeight: (hero ? fontSize.hero : fontSize.display) * 1.1 * scale }}
+        >
+          {entry.systolic} / {entry.diastolic}
+        </AppText>
+        <AppText variant="body" tone="muted">mmHg</AppText>
+      </View>
+      {entry.note ? (
+        <AppText variant="body" numberOfLines={2} style={styles.note}>
+          {entry.note}
         </AppText>
       ) : null}
     </View>

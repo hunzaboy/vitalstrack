@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 export const metadata: Metadata = {
-  title: "Privacy Policy — SugarTrack",
+  title: "Privacy Policy — VitalsTrack",
   description:
-    "SugarTrack stores your blood sugar log on your phone. No account, no cloud, no tracking.",
+    "VitalsTrack stores your blood sugar and blood pressure logs on your phone. No account, no cloud, no tracking.",
 };
 
 export default function PrivacyPolicy() {
@@ -12,7 +12,7 @@ export default function PrivacyPolicy() {
     <main>
       <div className="card legal">
         <p className="legal-kicker">
-          <Link href="/">SugarTrack</Link>
+          <Link href="/">VitalsTrack</Link>
         </p>
         <h1>Privacy Policy</h1>
         <p className="tagline">Last updated: 20 August 2026</p>
@@ -20,7 +20,7 @@ export default function PrivacyPolicy() {
         <div className="section">
           <h2>Summary</h2>
           <p>
-            SugarTrack is an offline blood sugar logbook for Android. It does
+            VitalsTrack is an offline blood sugar and blood pressure logbook for Android. It does
             not create accounts, does not require the internet, and does not
             send your data to us or to any server. Everything you enter stays
             on the device unless you export or back it up yourself.
@@ -30,7 +30,7 @@ export default function PrivacyPolicy() {
         <div className="section">
           <h2>Who we are</h2>
           <p>
-            SugarTrack is developed by the SugarTrack project (
+            VitalsTrack is developed by the VitalsTrack project (
             <a href="https://github.com/hunzaboy/sugartrack">
               github.com/hunzaboy/sugartrack
             </a>
@@ -41,11 +41,15 @@ export default function PrivacyPolicy() {
 
         <div className="section">
           <h2>What the app stores</h2>
-          <p>Only on your phone, SugarTrack may store:</p>
+          <p>Only on your phone, VitalsTrack may store:</p>
           <ul>
             <li>
               Blood sugar readings you type in (value, time, context such as
               fasting or after meal, optional notes)
+            </li>
+            <li>
+              Blood pressure readings you type in (systolic and diastolic
+              values, time, optional notes)
             </li>
             <li>Medication names and A1C values you enter</li>
             <li>Target range and unit preferences (mg/dL or mmol/L)</li>
@@ -55,8 +59,8 @@ export default function PrivacyPolicy() {
             <li>A daily reminder time, if you enable notifications</li>
           </ul>
           <p>
-            SugarTrack is not a glucose meter. It does not measure blood
-            sugar. Numbers come from a meter you already use. The app is not
+            VitalsTrack is not a glucose meter or blood pressure monitor. It does not measure blood
+            sugar or blood pressure. Numbers come from devices you already use. The app is not
             medical advice and is not a medical device.
           </p>
         </div>
@@ -75,7 +79,7 @@ export default function PrivacyPolicy() {
           <h2>Camera and photos</h2>
           <p>
             If you take or pick a meal photo, the image is saved on the phone
-            and linked to that reading. SugarTrack uses the camera (and, on
+            and linked to that reading. VitalsTrack uses the camera (and, on
             some Android versions, related microphone permission pulled in by
             the camera library) only for this optional photo feature. It does
             not record audio. You can use the app without adding photos.
@@ -97,7 +101,7 @@ export default function PrivacyPolicy() {
             You can save a PDF report, or a full backup zip, to a
             folder you choose on your Android device. After saving, you may
             optionally open Android&apos;s share sheet to send the file by
-            email, Drive, or another app. SugarTrack does not upload these
+            email, Drive, or another app. VitalsTrack does not upload these
             files itself.
           </p>
         </div>
@@ -106,7 +110,7 @@ export default function PrivacyPolicy() {
           <h2>How to delete your data</h2>
           <p>
             Delete individual readings in History. To remove everything,
-            uninstall SugarTrack, or clear the app&apos;s storage in Android
+            uninstall VitalsTrack, or clear the app&apos;s storage in Android
             settings. Uninstalling deletes the on-device database and photos
             stored by the app.
           </p>
@@ -115,7 +119,7 @@ export default function PrivacyPolicy() {
         <div className="section">
           <h2>Children</h2>
           <p>
-            SugarTrack is intended for adults managing a personal or family
+            VitalsTrack is intended for adults managing a personal or family
             logbook. It is not directed at children under 13. Do not enter
             another person&apos;s health information unless you are
             responsible for their care and they (or a guardian) agree.

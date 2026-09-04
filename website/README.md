@@ -1,8 +1,8 @@
-# SugarTrack download site
+# VitalsTrack download site
 
-Minimal Next.js page with a single "Download for Android" button. No
-backend, no analytics — just a static download page for a small group of
-testers.
+Minimal Next.js page with a single "Download for Android" button. No app
+backend or account system; the site uses anonymous Vercel Analytics for page
+views.
 
 ## Why the APK isn't in `public/`
 
@@ -27,7 +27,7 @@ link can't provide.
 2. Cut a new release with it attached:
    ```bash
    gh release create v1.0.1 /path/to/sugartrack.apk \
-     --repo hunzaboy/sugartrack --title "SugarTrack v1.0.1"
+   --repo hunzaboy/sugartrack --title "VitalsTrack v1.0.1"
    ```
 3. Update `APK_URL` in `app/page.tsx` to
    `https://github.com/hunzaboy/sugartrack/releases/download/v1.0.1/sugartrack.apk`,
@@ -46,10 +46,10 @@ Open http://localhost:3000.
 
 ## Deploying on Vercel
 
-This site lives in a subfolder of the main SugarTrack repo, not the repo
+This site lives in a subfolder of the main VitalsTrack repo, not the repo
 root. When creating the Vercel project:
 
-1. New Project → Import the `SugarTrack` git repo.
+1. New Project → Import the `VitalsTrack` git repo.
 2. Under **Root Directory**, select `website`.
 3. Framework preset: Next.js (auto-detected). Leave build/output settings
    default.

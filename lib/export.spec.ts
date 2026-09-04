@@ -15,8 +15,14 @@ vi.mock('expo-file-system', () => ({
   Paths: { cache: 'cache' },
 }));
 
-import { buildReadingsHtml, formatExportDate, groupReadingsByDay } from './export';
-import type { Profile, Reading } from './types';
+import {
+  buildBloodPressureHtml,
+  buildHealthReportHtml,
+  buildReadingsHtml,
+  formatExportDate,
+  groupReadingsByDay,
+} from './export';
+import type { BloodPressureEntry, Profile, Reading } from './types';
 
 const reading: Reading = {
   id: 1,
@@ -42,6 +48,14 @@ const profile: Profile = {
   large_text: 0,
   reminder_enabled: 0,
   reminder_time: '08:00',
+};
+
+const bloodPressure: BloodPressureEntry = {
+  id: 1,
+  systolic: 120,
+  diastolic: 80,
+  date: '2026-08-20T09:00:00.000Z',
+  note: 'Rested',
 };
 
 describe('readings export', () => {
@@ -91,5 +105,31 @@ describe('readings export', () => {
     expect(html).toContain('Dr. &quot;Green&quot;');
     expect(html).toContain('&lt;script&gt;alert(1)&lt;/script&gt;');
     expect(html).not.toContain('<script>alert(1)</script>');
+  });
+
+  it('includes separate blood sugar and blood pressure sections', () => {
+    const html = buildHealthReportHtml([reading], [bloodPressure], profile);
+
+    expect(html).toContain('Blood sugar');
+    expect(html).toContain('Blood pressure');
+    expect(html).toContain('120 / 80 mmHg');
+    expect(html).toContain('VitalsTrack Health Report');
+    expect(html).toMatch(/Blood pressure[\s\S]*Thursday, 20 \S+ 2026/);
+  });
+
+  it('can build a blood-pressure-only report', () => {
+    const html = buildHealthReportHtml([], [bloodPressure], profile);
+
+    expect(html).toContain('Total readings: 1');
+    expect(html).toContain('120 / 80 mmHg');
+  });
+
+  it('builds a standalone blood pressure report', () => {
+    const html = buildBloodPressureHtml([bloodPressure], profile);
+
+    expect(html).toContain('VitalsTrack Blood Pressure Report');
+    expect(html).toContain('120 / 80 mmHg');
+    expect(html).toContain('Rested');
+    expect(html).not.toContain('Blood sugar');
   });
 });

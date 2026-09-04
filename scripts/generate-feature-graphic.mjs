@@ -70,22 +70,29 @@ async function build() {
 
   const mark = await sharp(Buffer.from(markSvg({ size: MARK }))).png().toBuffer();
 
-  const title = await textPng('SugarTrack', {
+  const title = await textPng('VitalsTrack', {
     px: 68,
     color: brand.text,
     weight: 'bold',
     letterSpacing: -0.022,
   });
-  const tagline = await textPng('Your private blood sugar logbook', {
+  const tagline = await textPng('Simple, private health tracking logbook', {
     px: 28,
     color: brand.textMuted,
     weight: 'regular',
   });
 
   const chips = [];
-  // Short labels so all four fit one row — a lone chip on a second row read as
-  // an orphan and unbalanced the block.
-  for (const label of ['No account', 'No ads', 'Offline', 'Doctor PDF']) {
+  // Keep the key tracked vitals visible alongside the privacy and export
+  // benefits. The row layout below wraps these naturally at the available width.
+  for (const label of [
+    'Blood Pressure',
+    'Blood Sugar',
+    'No account',
+    'No ads',
+    'Offline',
+    'Doctor PDF',
+  ]) {
     chips.push(await chipPng(label, { px: 21, height: 54 }));
   }
 

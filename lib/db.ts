@@ -51,11 +51,8 @@ CREATE TABLE IF NOT EXISTS a1c_log (
   date TEXT NOT NULL
 );
 
--- weight_log and bp_log have no read/write code and no UI: they are scaffolding
--- for features that were never built. They are kept rather than dropped because
--- they already exist in every installed copy, and removing them would mean a
--- destructive migration with no user-visible benefit. Delete them together with
--- WeightEntry/BpEntry in lib/types.ts if those features are ruled out for good.
+-- weight_log is retained for compatibility with installed databases. bp_log is
+-- an active part of the blood-pressure logging, history, trends, and export flows.
 CREATE TABLE IF NOT EXISTS weight_log (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   value REAL NOT NULL,
@@ -66,7 +63,8 @@ CREATE TABLE IF NOT EXISTS bp_log (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   systolic INTEGER NOT NULL,
   diastolic INTEGER NOT NULL,
-  date TEXT NOT NULL
+  date TEXT NOT NULL,
+  note TEXT
 );
 `;
 
@@ -74,6 +72,7 @@ const MIGRATION_COLUMNS = [
   { table: 'profile', column: 'large_text', ddl: 'INTEGER NOT NULL DEFAULT 0' },
   { table: 'profile', column: 'reminder_enabled', ddl: 'INTEGER NOT NULL DEFAULT 0' },
   { table: 'profile', column: 'reminder_time', ddl: "TEXT NOT NULL DEFAULT '08:00'" },
+  { table: 'bp_log', column: 'note', ddl: 'TEXT' },
 ];
 
 async function migrate(db: SQLite.SQLiteDatabase): Promise<void> {

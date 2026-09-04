@@ -22,10 +22,10 @@ export default function Home() {
     <main>
       <div className="card">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/icon.png" alt="SugarTrack" className="icon" />
-        <h1>SugarTrack</h1>
+        <img src="/icon.png" alt="VitalsTrack" className="icon" />
+        <h1>VitalsTrack</h1>
         <p className="tagline">
-          A simple Android logbook for blood sugar.{" "}
+          A simple Android logbook for blood sugar and blood pressure.{" "}
           <strong>Free. No account. No internet.</strong> Everything stays
           on the phone.
         </p>
@@ -61,23 +61,23 @@ export default function Home() {
           <h2>Why it exists</h2>
           <p>
             I built this so I wouldn&apos;t have to keep filling in paper
-            forms and notebooks while tracking blood sugar for someone close
-            to me. Anyone in the same situation can use it.
+            forms and notebooks while tracking health readings for someone
+            close to me. Anyone in the same situation can use it.
           </p>
         </div>
 
         <div className="section">
           <h2>Why on-device</h2>
           <p>
-            Health numbers are personal. SugarTrack does not talk to a
+            Health numbers are personal. VitalsTrack does not talk to a
             server, does not require a login, and does not send readings
             anywhere. The database lives on the phone. If the phone is
             offline, the app still works.
           </p>
           <p>
             There is no cloud backup unless you make one yourself. Use
-            Export for Doctor (PDF) or Backup in settings to save a
-            copy to a folder on the phone.
+            Export for Doctor (PDF) or Backup in settings to save a copy to a
+            folder on the phone.
           </p>
         </div>
 
@@ -85,18 +85,19 @@ export default function Home() {
           <h2>What it does</h2>
           <ul>
             <li>
-              Log a reading with time, context (fasting, before/after meal,
+              Log blood sugar with time, context (fasting, before/after meal,
               bedtime, or random), an optional note, and an optional meal
               photo
             </li>
             <li>
-              See the latest value on the home screen, colored against the
-              target range you set
+              Log blood pressure with systolic and diastolic values, time, and
+              an optional note
             </li>
-            <li>Browse history and a trend graph</li>
+            <li>See separate blood sugar and blood pressure cards on Home</li>
+            <li>Filter History by Sugar or BP and browse trends</li>
             <li>Log medications and A1C results</li>
             <li>Set a daily reminder so a reading doesn&apos;t get skipped</li>
-            <li>Export a report to take to a doctor visit</li>
+            <li>Export separate blood sugar or blood pressure PDF reports</li>
           </ul>
           <p>Units can be mg/dL or mmol/L. Target high/low is yours to set.</p>
         </div>
@@ -109,14 +110,14 @@ export default function Home() {
               Open the downloaded file. If prompted, allow installs from this
               source (Settings → “Install unknown apps”).
             </li>
-            <li>Tap Install, then open SugarTrack once it&apos;s done.</li>
+            <li>Tap Install, then open VitalsTrack once it&apos;s done.</li>
           </ol>
         </div>
 
         <div className="section">
           <h2>Support this work</h2>
           <p>
-            SugarTrack is the first of several planned apps for health and
+            VitalsTrack is the first of several planned apps for health and
             lifestyle tracking — all offline, all on-device, and built around
             problems people actually face. No accounts, no cloud, and no
             subscriptions.
@@ -132,8 +133,8 @@ export default function Home() {
         </div>
 
         <p className="disclaimer">
-          SugarTrack is a logbook, not a glucose meter and not medical
-          advice. Readings come from your own meter. Talk to a doctor about
+          VitalsTrack is a logbook, not a glucose meter or blood pressure
+          monitor, and not medical advice. Readings come from your own devices. Talk to a doctor about
           what the numbers mean.
         </p>
         <p className="footer-links">

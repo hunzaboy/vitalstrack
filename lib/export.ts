@@ -3,7 +3,7 @@ import * as Sharing from 'expo-sharing';
 import { Directory, File, Paths } from 'expo-file-system';
 import { formatTime } from './datetime';
 import { READING_CONTEXTS } from './types';
-import type { Reading, Profile } from './types';
+import type { BloodPressureEntry, Reading, Profile } from './types';
 
 export interface PreparedExport {
   file: File;
@@ -165,7 +165,7 @@ export function buildReadingsHtml(readings: Reading[], profile: Profile | null):
         </style>
       </head>
       <body>
-        <h1>SugarTrack Blood Sugar Report</h1>
+        <h1>VitalsTrack Blood Sugar Report</h1>
         <div class="meta">
           ${profile?.name ? `Patient: ${escapeHtml(profile.name)}<br/>` : ''}
           ${
@@ -192,17 +192,159 @@ export function buildReadingsHtml(readings: Reading[], profile: Profile | null):
   `;
 }
 
+function groupBloodPressureByDay(entries: BloodPressureEntry[]): { date: Date; entries: BloodPressureEntry[] }[] {
+  const days = new Map<string, { date: Date; entries: BloodPressureEntry[] }>();
+  const sorted = [...entries].sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
+  for (const entry of sorted) {
+    const at = new Date(entry.date);
+    const date = new Date(at.getFullYear(), at.getMonth(), at.getDate());
+    const key = date.toDateString();
+    const day = days.get(key);
+    if (day) day.entries.push(entry);
+    else days.set(key, { date, entries: [entry] });
+  }
+  return [...days.values()];
+}
+
+export function buildBloodPressureHtml(
+  entries: BloodPressureEntry[],
+  profile: Profile | null
+): string {
+  const days = groupBloodPressureByDay(entries);
+  const body = days
+    .map(
+      (day) => `
+      <tr class="day">
+        <th colspan="3">
+          <span class="day-date">${escapeHtml(formatExportDayHeading(day.date))}</span>
+          <span class="day-meta">${day.entries.length} ${day.entries.length === 1 ? 'reading' : 'readings'}</span>
+        </th>
+      </tr>${day.entries
+        .map(
+          (entry) => `
+      <tr>
+        <td class="time">${escapeHtml(formatTime(entry.date))}</td>
+        <td class="value">${entry.systolic} / ${entry.diastolic} mmHg</td>
+        <td class="note">${escapeHtml(entry.note ?? '')}</td>
+      </tr>`
+        )
+        .join('')}`
+    )
+    .join('');
+
+  return `
+    <html>
+      <head>
+        <meta charset="utf-8" />
+        <style>
+          * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+          html, body { background: #FFFFFF; }
+          body { font-family: -apple-system, Roboto, sans-serif; padding: 24px; color: #161B21; }
+          h1 { font-size: 20px; margin-bottom: 4px; }
+          .meta { color: #4A5561; font-size: 13px; margin-bottom: 16px; }
+          table { width: 100%; border-collapse: collapse; }
+          th, td { text-align: left; padding: 8px 10px; font-size: 13px; }
+          td { border-bottom: 1px solid #E4E8ED; }
+          tr { page-break-inside: avoid; }
+          tr.day th { background: #EDF1F6; border-top: 2px solid #C3CBD4; border-bottom: 1px solid #D7DCE2; padding-top: 10px; padding-bottom: 10px; }
+          .day-date { font-size: 14px; }
+          .day-meta { color: #4A5561; font-weight: normal; font-size: 12px; margin-left: 8px; }
+          .time { white-space: nowrap; }
+          .value { white-space: nowrap; font-weight: bold; }
+          .note { color: #4A5561; }
+        </style>
+      </head>
+      <body>
+        <h1>VitalsTrack Blood Pressure Report</h1>
+        <div class="meta">
+          ${profile?.name ? `Patient: ${escapeHtml(profile.name)}<br/>` : ''}
+          ${profile?.doctor_name ? `Doctor: ${escapeHtml(profile.doctor_name)}<br/>` : ''}
+          ${profile?.doctor_contact ? `Doctor contact: ${escapeHtml(profile.doctor_contact)}<br/>` : ''}
+          Generated: ${escapeHtml(formatExportDateTime(new Date()))}<br/>
+          Total readings: ${entries.length} across ${days.length} ${days.length === 1 ? 'day' : 'days'}
+        </div>
+        <table>
+          <thead><tr><th>Time</th><th>Reading</th><th>Note</th></tr></thead>
+          <tbody>${body}</tbody>
+        </table>
+      </body>
+    </html>
+  `;
+}
+
+export function buildHealthReportHtml(
+  readings: Reading[],
+  bloodPressure: BloodPressureEntry[],
+  profile: Profile | null
+): string {
+  const sugarDays = groupReadingsByDay(readings);
+  const bpDays = groupBloodPressureByDay(bloodPressure);
+  const sugarRows = sugarDays.map((day) => day.readings.map((reading) => `
+    <tr><td>${escapeHtml(formatTime(reading.timestamp))}</td><td class="value">${escapeHtml(`${reading.value} ${reading.unit}`)}</td><td>${escapeHtml(contextLabel(reading.context))}</td><td>${escapeHtml(reading.note ?? '')}</td></tr>`).join('')).join('');
+  const bpRows = bpDays.map((day) => `
+    <tr class="day"><th colspan="4">${escapeHtml(formatExportDayHeading(day.date))}</th></tr>
+    ${day.entries.map((entry) => `
+    <tr><td>${escapeHtml(formatTime(entry.date))}</td><td class="value">${entry.systolic} / ${entry.diastolic} mmHg</td><td>Blood pressure</td><td>${escapeHtml(entry.note ?? '')}</td></tr>`).join('')}`).join('');
+  const section = (title: string, rows: string, columns: string, count: number) => `
+    <h2>${title} <span>${count} ${count === 1 ? 'reading' : 'readings'}</span></h2>
+    <table><thead><tr>${columns}</tr></thead><tbody>${rows || '<tr><td colspan="4">No readings in this date range.</td></tr>'}</tbody></table>`;
+
+  return `
+    <html><head><meta charset="utf-8" /><style>
+      * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      body { font-family: -apple-system, Roboto, sans-serif; padding: 24px; color: #161B21; }
+      h1 { font-size: 20px; margin-bottom: 4px; } h2 { margin-top: 24px; font-size: 16px; border-bottom: 2px solid #D7DCE2; padding-bottom: 8px; }
+      h2 span { float: right; color: #4A5561; font-size: 12px; font-weight: normal; }
+      .meta { color: #4A5561; font-size: 13px; margin-bottom: 16px; } table { width: 100%; border-collapse: collapse; }
+      th, td { text-align: left; padding: 8px 10px; font-size: 13px; } td { border-bottom: 1px solid #E4E8ED; }
+      thead th { background: #F5F7FA; border-bottom: 1px solid #D7DCE2; } .day th { background: #EDF1F6; border-top: 2px solid #C3CBD4; text-align: left; } .value { font-weight: bold; white-space: nowrap; }
+    </style></head><body>
+      <h1>VitalsTrack Health Report</h1>
+      <div class="meta">${profile?.name ? `Patient: ${escapeHtml(profile.name)}<br/>` : ''}${profile ? `Sugar target range: ${escapeHtml(`${profile.target_low}-${profile.target_high} ${profile.unit}`)}<br/>` : ''}${profile?.doctor_name ? `Doctor: ${escapeHtml(profile.doctor_name)}<br/>` : ''}Generated: ${escapeHtml(formatExportDateTime(new Date()))}<br/>Total readings: ${readings.length + bloodPressure.length}</div>
+      ${section('Blood sugar', sugarRows, '<th>Time</th><th>Value</th><th>Context</th><th>Note</th>', readings.length)}
+      ${section('Blood pressure', bpRows, '<th>Time</th><th>Reading</th><th>Type</th><th>Note</th>', bloodPressure.length)}
+    </body></html>`;
+}
+
 export async function prepareReadingsPdf(
   readings: Reading[],
   profile: Profile | null
 ): Promise<PreparedExport> {
   const html = buildReadingsHtml(readings, profile);
   const { uri } = await Print.printToFileAsync({ html, base64: false });
-  const filename = `sugartrack-report-${exportTimestamp()}.pdf`;
+  const filename = `vitalstrack-report-${exportTimestamp()}.pdf`;
   const printedFile = new File(uri);
   const file = new File(Paths.cache, filename);
   await printedFile.copy(file, { overwrite: true });
 
+  return { file, filename, mimeType: 'application/pdf' };
+}
+
+export async function prepareBloodPressurePdf(
+  entries: BloodPressureEntry[],
+  profile: Profile | null
+): Promise<PreparedExport> {
+  const { uri } = await Print.printToFileAsync({
+    html: buildBloodPressureHtml(entries, profile),
+    base64: false,
+  });
+  const filename = `vitalstrack-blood-pressure-report-${exportTimestamp()}.pdf`;
+  const printedFile = new File(uri);
+  const file = new File(Paths.cache, filename);
+  await printedFile.copy(file, { overwrite: true });
+  return { file, filename, mimeType: 'application/pdf' };
+}
+
+export async function prepareHealthReportPdf(
+  readings: Reading[],
+  bloodPressure: BloodPressureEntry[],
+  profile: Profile | null
+): Promise<PreparedExport> {
+  const { uri } = await Print.printToFileAsync({ html: buildHealthReportHtml(readings, bloodPressure, profile), base64: false });
+  const filename = `vitalstrack-health-report-${exportTimestamp()}.pdf`;
+  const printedFile = new File(uri);
+  const file = new File(Paths.cache, filename);
+  await printedFile.copy(file, { overwrite: true });
   return { file, filename, mimeType: 'application/pdf' };
 }
 

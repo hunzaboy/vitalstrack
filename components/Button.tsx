@@ -61,7 +61,7 @@ export function Button({
 
   // Height grows with the in-app text scale so a 25% larger label never clips.
   const minHeight = (size === 'lg' ? touchTarget.minHeight : 48) * Math.max(scale, 1);
-  const label = variant === 'danger' ? colors.primaryText : isFilled ? colors.primaryText : colors.text;
+  const label = isFilled ? colors.primaryText : colors.text;
 
   return (
     <Animated.View

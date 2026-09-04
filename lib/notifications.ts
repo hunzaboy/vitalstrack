@@ -51,7 +51,7 @@ export async function scheduleDailyReminder(time: string): Promise<void> {
     identifier: REMINDER_IDENTIFIER,
     content: {
       title: 'Time to check your blood sugar',
-      body: 'Log a new reading in SugarTrack.',
+      body: 'Log a new reading in VitalsTrack.',
     },
     trigger: {
       type: Notifications.SchedulableTriggerInputTypes.DAILY,

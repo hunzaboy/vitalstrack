@@ -107,7 +107,7 @@ export default function SettingsScreen() {
     if (value) {
       const granted = await requestNotificationPermission();
       if (!granted) {
-        snackbar.show('Allow notifications for SugarTrack in your phone settings to use reminders.', {
+        snackbar.show('Allow notifications for VitalsTrack in your phone settings to use reminders.', {
           kind: 'error',
         });
         return;
@@ -293,7 +293,7 @@ export default function SettingsScreen() {
         ) : null}
         <Caption style={styles.helper}>
           Reminders can be delayed by your phone&apos;s battery saver. For reliable reminders, exclude
-          SugarTrack from battery restrictions.
+            VitalsTrack from battery restrictions.
         </Caption>
       </View>
 

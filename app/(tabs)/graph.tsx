@@ -6,6 +6,7 @@ import { ChoicePicker } from '../../components/ChoicePicker';
 import { Screen } from '../../components/Screen';
 import { AppText, Caption, ScreenTitle } from '../../components/Typography';
 import { listReadingsInRange } from '../../lib/readings';
+import { listBloodPressureEntriesInRange } from '../../lib/bloodPressure';
 import { getProfile } from '../../lib/db';
 import {
   readingsToLineData,
@@ -15,6 +16,8 @@ import {
   chartMinValue,
   convertReadingsToUnit,
   rangeStats,
+  bloodPressureStats,
+  bloodPressureToLineData,
   CHART_VIEWS,
   CHART_WINDOW_DAYS,
 } from '../../lib/chartData';
@@ -23,7 +26,7 @@ import { cardShadow, chartHeight, fontSize, radius, spacing } from '../../lib/th
 import { useAccessibility } from '../../lib/accessibility';
 import { formatReadingTimestamp } from '../../lib/datetime';
 import { READING_CONTEXTS } from '../../lib/types';
-import type { Reading, Profile } from '../../lib/types';
+import type { BloodPressureEntry, Reading, Profile } from '../../lib/types';
 
 /** Raw context values are stored, not shown: "after_meal" reads as "After meal". */
 function contextLabel(context: string): string {
@@ -34,6 +37,8 @@ export default function Graph() {
   const { colors, scale } = useAccessibility();
   const [view, setView] = useState<ChartView>('days');
   const [readings, setReadings] = useState<Reading[]>([]);
+  const [bloodPressure, setBloodPressure] = useState<BloodPressureEntry[]>([]);
+  const [vital, setVital] = useState<'blood_sugar' | 'blood_pressure'>('blood_sugar');
   const [profile, setProfile] = useState<Profile | null>(null);
   const [loaded, setLoaded] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -45,9 +50,14 @@ export default function Graph() {
       setLoaded(false);
       setFailed(false);
       const start = startOfWindow();
-      Promise.all([listReadingsInRange(start.toISOString(), new Date().toISOString()), getProfile()])
-        .then(([r, p]) => {
+      Promise.all([
+        listReadingsInRange(start.toISOString(), new Date().toISOString()),
+        listBloodPressureEntriesInRange(start.toISOString(), new Date().toISOString()),
+        getProfile(),
+      ])
+        .then(([r, bp, p]) => {
           setReadings(r);
+          setBloodPressure(bp);
           setProfile(p);
         })
         .catch(() => setFailed(true))
@@ -89,6 +99,23 @@ export default function Graph() {
   // its content and nothing would scroll.
   const viewportWidth = Math.max(chartCardWidth - spacing.md * 2 - yAxisLabelWidth, 0);
 
+  if (vital === 'blood_pressure') {
+    return (
+      <BloodPressureTrend
+        entries={bloodPressure}
+        view={view}
+        onViewChange={setView}
+        onVitalChange={setVital}
+        loaded={loaded}
+        failed={failed}
+        chartCardWidth={chartCardWidth}
+        onChartLayout={setChartCardWidth}
+        colors={colors}
+        scale={scale}
+      />
+    );
+  }
+
   // No shaded target band. Both routes the library offers put it in the wrong
   // place: `spreadAreaData` plots raw values and ignores `yAxisOffset`, and
   // `customBackground` is positioned against the wrapper rather than the plot
@@ -99,6 +126,13 @@ export default function Graph() {
   return (
     <Screen scroll style={styles.content}>
       <ScreenTitle style={styles.title}>Trends</ScreenTitle>
+
+      <ChoicePicker
+        label="What are you viewing?"
+        choices={[{ value: 'blood_sugar', label: 'Blood sugar' }, { value: 'blood_pressure', label: 'Blood pressure' }]}
+        value={vital}
+        onChange={setVital}
+      />
 
       {stats ? (
         <View style={[styles.statsCard, { backgroundColor: colors.surface }]}>
@@ -270,6 +304,83 @@ export default function Graph() {
             No readings in this range yet.
           </AppText>
         )}
+      </View>
+    </Screen>
+  );
+}
+
+function BloodPressureTrend({
+  entries,
+  view,
+  onViewChange,
+  onVitalChange,
+  loaded,
+  failed,
+  chartCardWidth,
+  onChartLayout,
+  colors,
+  scale,
+}: {
+  entries: BloodPressureEntry[];
+  view: ChartView;
+  onViewChange: (view: ChartView) => void;
+  onVitalChange: (vital: 'blood_sugar' | 'blood_pressure') => void;
+  loaded: boolean;
+  failed: boolean;
+  chartCardWidth: number;
+  onChartLayout: (width: number) => void;
+  colors: typeof import('../../lib/theme').colors;
+  scale: number;
+}) {
+  const stats = bloodPressureStats(entries);
+  const points = bloodPressureToLineData(entries, view);
+  const systolic = points.map((point) => ({ ...point, value: point.systolic }));
+  const diastolic = points.map((point) => ({ ...point, value: point.diastolic }));
+  const values = entries.flatMap((entry) => [entry.systolic, entry.diastolic]);
+  const maxValue = values.length ? Math.ceil(Math.max(...values) * 1.15 / 10) * 10 : 160;
+  const minValue = values.length ? Math.max(0, Math.floor(Math.min(...values) * 0.85 / 10) * 10) : 40;
+  const pointSpacing = Math.round((view === 'time' ? 60 : 40) * Math.max(scale, 1));
+  const yAxisLabelWidth = Math.ceil(42 * scale);
+  const viewportWidth = Math.max(chartCardWidth - spacing.md * 2 - yAxisLabelWidth, 0);
+
+  return (
+    <Screen scroll style={styles.content}>
+      <ScreenTitle style={styles.title}>Trends</ScreenTitle>
+      <ChoicePicker
+        label="What are you viewing?"
+        choices={[{ value: 'blood_sugar', label: 'Blood sugar' }, { value: 'blood_pressure', label: 'Blood pressure' }]}
+        value="blood_pressure"
+        onChange={onVitalChange}
+      />
+      {stats ? (
+        <View style={[styles.statsCard, { backgroundColor: colors.surface }]}>
+          <View style={styles.statsRow}>
+            <Stat label="Average systolic" value={stats.averageSystolic.toFixed(0)} unit="mmHg" />
+            <View style={[styles.statsDivider, { backgroundColor: colors.border }]} />
+            <Stat label="Average diastolic" value={stats.averageDiastolic.toFixed(0)} unit="mmHg" />
+            <View style={[styles.statsDivider, { backgroundColor: colors.border }]} />
+            <Stat label="Readings" value={String(stats.count)} />
+          </View>
+          <View style={[styles.breakdown, { borderTopColor: colors.border }]}>
+            <Legend color={colors.text} label="Systolic" />
+            <Legend color={colors.primary} label="Diastolic" />
+          </View>
+        </View>
+      ) : null}
+      <ChoicePicker label="View" choices={CHART_VIEWS.map((item) => ({ value: item.value, label: item.label }))} value={view} onChange={onViewChange} />
+      <View style={[styles.chartCard, { backgroundColor: colors.surface }]} onLayout={(event) => onChartLayout(event.nativeEvent.layout.width)}>
+        <View style={styles.chartHeader}>
+          <AppText variant="body" bold>Blood pressure by {view === 'time' ? 'time' : 'day'}</AppText>
+          <Caption>Last {CHART_WINDOW_DAYS} days</Caption>
+        </View>
+        {failed ? <AppText variant="body" tone="muted" style={styles.centered}>Could not load your readings.</AppText> : !loaded || viewportWidth === 0 ? (
+          <View style={[styles.placeholder, { backgroundColor: colors.surfaceMuted }]} />
+        ) : stats ? (
+          <View>
+            <LineChart data={systolic} height={chartHeight.full} width={viewportWidth} spacing={pointSpacing} maxValue={maxValue - minValue} yAxisOffset={minValue} color={colors.text} thickness={3} hideRules yAxisThickness={0} xAxisThickness={1} xAxisColor={colors.border} yAxisLabelWidth={yAxisLabelWidth} yAxisTextStyle={{ color: colors.textMuted, fontSize: fontSize.caption * scale }} xAxisLabelTextStyle={{ color: colors.textMuted, fontSize: fontSize.caption * scale }} scrollToEnd nestedScrollEnabled dataPointsRadius={5} curved />
+            <LineChart data={diastolic} height={chartHeight.full} width={viewportWidth} spacing={pointSpacing} maxValue={maxValue - minValue} yAxisOffset={minValue} color={colors.primary} thickness={3} hideRules yAxisThickness={0} xAxisThickness={0} yAxisLabelWidth={yAxisLabelWidth} dataPointsRadius={5} curved />
+          </View>
+        ) : <AppText variant="bodyLg" tone="muted" style={styles.centered}>No blood pressure readings in this range yet.</AppText>}
       </View>
     </Screen>
   );

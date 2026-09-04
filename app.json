@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "SugarTrack",
+    "name": "VitalsTrack",
     "slug": "sugartrack",
     "scheme": "sugartrack",
     "version": "1.0.0",
@@ -35,14 +35,14 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "SugarTrack uses your photos to attach food pictures to your readings.",
-          "cameraPermission": "SugarTrack uses the camera to take photos of your food."
+          "photosPermission": "VitalsTrack uses your photos to attach food pictures to your readings.",
+          "cameraPermission": "VitalsTrack uses the camera to take photos of your food."
         }
       ],
       [
         "expo-camera",
         {
-          "cameraPermission": "SugarTrack uses the camera to take photos of your food."
+          "cameraPermission": "VitalsTrack uses the camera to take photos of your food."
         }
       ],
       [

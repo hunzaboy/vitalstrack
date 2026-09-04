@@ -5,7 +5,6 @@ import { useObserve } from 'expo-observe';
 import { Ionicons } from '@expo/vector-icons';
 import { Field } from '../components/Field';
 import { ChoicePicker } from '../components/ChoicePicker';
-import { DateTimeField } from '../components/DateTimeField';
 import { Button } from '../components/Button';
 import { Screen } from '../components/Screen';
 import { AppText, Eyebrow, ScreenTitle } from '../components/Typography';
@@ -31,7 +30,6 @@ export default function Onboarding() {
   }, [markInteractive]);
 
   const [name, setName] = useState('');
-  const [dob, setDob] = useState<string | null>(null);
   const [unit, setUnit] = useState<GlucoseUnit>('mg/dL');
   const [targetLow, setTargetLow] = useState(DEFAULT_TARGETS['mg/dL'].low);
   const [targetHigh, setTargetHigh] = useState(DEFAULT_TARGETS['mg/dL'].high);
@@ -68,7 +66,7 @@ export default function Onboarding() {
     try {
       await createProfile({
         name: name.trim(),
-        date_of_birth: dob,
+        date_of_birth: null,
         diabetes_type: 'type2',
         target_low: low,
         target_high: high,
@@ -86,7 +84,7 @@ export default function Onboarding() {
 
   return (
     <Screen scroll style={styles.content}>
-      <ScreenTitle style={styles.title}>Welcome to SugarTrack</ScreenTitle>
+      <ScreenTitle style={styles.title}>Welcome to VitalsTrack</ScreenTitle>
       <AppText variant="bodyLg" tone="muted" style={styles.subtitle}>
         A private logbook for your blood sugar. Nothing leaves your phone.
       </AppText>
@@ -104,22 +102,6 @@ export default function Onboarding() {
           error={nameError}
           help="Used only to label reports you export."
         />
-        {/* Was a free-text field expecting you to type "YYYY-MM-DD". */}
-        {dob ? (
-          <DateTimeField label="Date of birth" value={dob} onChange={setDob} noFuture />
-        ) : (
-          <Button
-            title="Add date of birth (optional)"
-            variant="secondary"
-            icon="calendar-outline"
-            onPress={() => {
-              const seed = new Date();
-              seed.setFullYear(seed.getFullYear() - 60);
-              setDob(seed.toISOString());
-            }}
-            style={styles.dobButton}
-          />
-        )}
       </View>
 
       <Eyebrow style={styles.eyebrow}>Your target range</Eyebrow>
@@ -127,7 +109,7 @@ export default function Onboarding() {
         <View style={[styles.explainer, { backgroundColor: colors.primarySoft }]}>
           <Ionicons name="information-circle-outline" size={iconSize.md} color={colors.primaryDark} />
           <AppText variant="body" style={[styles.flex, { color: colors.primaryDark }]}>
-            SugarTrack marks each reading low, in range, or high using these numbers. Your doctor can
+            VitalsTrack marks each reading low, in range, or high using these numbers. Your doctor can
             tell you the right range for you — the defaults are typical starting points.
           </AppText>
         </View>
@@ -229,8 +211,5 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.xs,
-  },
-  dobButton: {
-    marginBottom: spacing.md,
   },
 });

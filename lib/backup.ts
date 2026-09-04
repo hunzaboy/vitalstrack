@@ -64,7 +64,7 @@ export async function importBackup(zipUri: string): Promise<void> {
   const extractedPhotos = new Directory(extractDir, PHOTOS_DIR_NAME);
   if (!extractedDb.exists) {
     extractDir.delete();
-    throw new Error('This backup file does not contain a valid SugarTrack database.');
+    throw new Error('This backup file does not contain a valid VitalsTrack database.');
   }
 
   await closeDatabase();
