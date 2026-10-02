@@ -1,11 +1,5 @@
-const APP_VERSION = "1.0.0";
-
-// Where the APK is hosted. The file is too big to live in this repo's
-// deploy bundle (see README), so it's attached to a GitHub Release instead —
-// permanent, free, no size concerns. Update this to the new release's asset
-// URL each time you cut a new build.
-const APK_URL =
-  "https://github.com/hunzaboy/sugartrack/releases/download/v1.0.0/sugartrack.apk";
+const PLAY_STORE_URL =
+  "https://play.google.com/store/apps/details?id=com.hunzaboy.sugartrack&hl=en";
 const GITHUB_URL = "https://github.com/hunzaboy/sugartrack";
 
 const SCREENSHOTS = [
@@ -37,10 +31,10 @@ export default function Home() {
           <li>No servers</li>
         </ul>
 
-        <a className="download-btn" href={APK_URL} download>
-          Download for Android
+        <a className="download-btn" href={PLAY_STORE_URL}>
+          Get it on Google Play
         </a>
-        <p className="meta">Version {APP_VERSION} · Production build</p>
+        <p className="meta">Available on Google Play</p>
         <a className="github-link" href={GITHUB_URL}>
           View on GitHub
         </a>
@@ -105,12 +99,9 @@ export default function Home() {
         <div className="section">
           <h2>How to install</h2>
           <ol>
-            <li>Tap the download button above on your Android phone.</li>
-            <li>
-              Open the downloaded file. If prompted, allow installs from this
-              source (Settings → “Install unknown apps”).
-            </li>
-            <li>Tap Install, then open VitalsTrack once it&apos;s done.</li>
+            <li>Tap “Get it on Google Play” above.</li>
+            <li>On Google Play, tap Install.</li>
+            <li>Open VitalsTrack once it&apos;s installed.</li>
           </ol>
         </div>
 

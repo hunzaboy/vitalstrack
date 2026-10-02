@@ -1,38 +1,12 @@
-# VitalsTrack download site
+# VitalsTrack website
 
-Minimal Next.js page with a single "Download for Android" button. No app
-backend or account system; the site uses anonymous Vercel Analytics for page
-views.
+Minimal Next.js website for VitalsTrack. The Android call to action links to
+the [Google Play listing](https://play.google.com/store/apps/details?id=com.hunzaboy.sugartrack&hl=en).
+The site has no app backend or account system; it uses anonymous Vercel
+Analytics for page views.
 
-## Why the APK isn't in `public/`
-
-The production APK is ~126MB. Vercel caps **static file uploads at 100MB on
-the Hobby plan** ([docs](https://vercel.com/docs/limits)), so a file that
-size can't be committed into `website/public/` — the deployment itself
-fails. (GitHub also rejects files over 100MB on push, and Git LFS doesn't
-help, since Vercel still materializes the full file at build time.)
-
-Note this is purely an *upload* limit — serving and downloading a large
-file is fine, it just has to be hosted somewhere other than the deploy
-bundle. So the APK is attached to a **GitHub Release** on this repo
-instead (2GB per-file limit, free, permanent), and the button links
-straight to the release asset. This requires the repo to be public —
-private-repo release assets need an auth token to download, which a plain
-link can't provide.
-
-## Updating the APK
-
-1. Build a new APK (`npm run build:production` from the repo root, or via
-   the EAS dashboard) and download the `.apk` file.
-2. Cut a new release with it attached:
-   ```bash
-   gh release create v1.0.1 /path/to/sugartrack.apk \
-   --repo hunzaboy/sugartrack --title "VitalsTrack v1.0.1"
-   ```
-3. Update `APK_URL` in `app/page.tsx` to
-   `https://github.com/hunzaboy/sugartrack/releases/download/v1.0.1/sugartrack.apk`,
-   and bump `APP_VERSION` to match.
-4. Commit and push — Vercel redeploys automatically.
+To change the Google Play destination, update `PLAY_STORE_URL` in
+`app/page.tsx`.
 
 ## Local dev
 
