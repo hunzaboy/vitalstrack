@@ -79,21 +79,31 @@ export default function Home() {
           <h2>What it does</h2>
           <ul>
             <li>
-              Log blood sugar with time, context (fasting, before/after meal,
-              bedtime, or random), an optional note, and an optional meal
-              photo
+              Log blood sugar in mg/dL or mmol/L, with the time, context
+              (fasting, before/after a meal, bedtime, or random), an optional
+              note, and an optional meal photo
             </li>
             <li>
-              Log blood pressure with systolic and diastolic values, time, and
-              an optional note
+              Log blood pressure in mmHg with systolic and diastolic values,
+              the time, and an optional note
             </li>
-            <li>See separate blood sugar and blood pressure cards on Home</li>
-            <li>Filter History by Sugar or BP and browse trends</li>
+            <li>
+              See your latest blood sugar and blood pressure readings in
+              separate Home cards
+            </li>
+            <li>
+              Browse a combined history or filter it by blood sugar or blood
+              pressure
+            </li>
+            <li>View separate trend charts for blood sugar and blood pressure</li>
+            <li>Set your personal low and high target range for blood sugar</li>
             <li>Log medications and A1C results</li>
             <li>Set a daily reminder so a reading doesn&apos;t get skipped</li>
-            <li>Export separate blood sugar or blood pressure PDF reports</li>
+            <li>
+              Save separate blood sugar and blood pressure PDF reports for a
+              selected date range
+            </li>
           </ul>
-          <p>Units can be mg/dL or mmol/L. Target high/low is yours to set.</p>
         </div>
 
         <div className="section">
