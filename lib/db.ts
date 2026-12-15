@@ -66,6 +66,12 @@ CREATE TABLE IF NOT EXISTS bp_log (
   date TEXT NOT NULL,
   note TEXT
 );
+
+-- Small key/value store for app bookkeeping (first launch, review prompt).
+CREATE TABLE IF NOT EXISTS app_state (
+  key TEXT PRIMARY KEY,
+  value TEXT
+);
 `;
 
 const MIGRATION_COLUMNS = [
@@ -90,6 +96,10 @@ export async function getDatabase(): Promise<SQLite.SQLiteDatabase> {
   dbInstance = await SQLite.openDatabaseAsync(DATABASE_NAME);
   await dbInstance.execAsync(SCHEMA);
   await migrate(dbInstance);
+  await dbInstance.runAsync(
+    "INSERT OR IGNORE INTO app_state (key, value) VALUES ('first_launch_at', ?)",
+    new Date().toISOString()
+  );
   return dbInstance;
 }
 
@@ -131,4 +141,15 @@ export async function updateProfile(profile: Partial<Omit<Profile, 'id'>>): Prom
   const setClause = fields.map((f) => `${f} = ?`).join(', ');
   const values = fields.map((f) => (profile as Record<string, unknown>)[f]);
   await db.runAsync(`UPDATE profile SET ${setClause} WHERE id = 1`, ...(values as (string | number | null)[]));
+}
+
+export async function getAppState(key: string): Promise<string | null> {
+  const db = await getDatabase();
+  const row = await db.getFirstAsync<{ value: string | null }>('SELECT value FROM app_state WHERE key = ?', key);
+  return row?.value ?? null;
+}
+
+export async function setAppState(key: string, value: string): Promise<void> {
+  const db = await getDatabase();
+  await db.runAsync('INSERT OR REPLACE INTO app_state (key, value) VALUES (?, ?)', key, value);
 }

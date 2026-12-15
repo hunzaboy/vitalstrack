@@ -20,6 +20,7 @@ import {
   cancelDailyReminder,
 } from '../lib/notifications';
 import { useAccessibility } from '../lib/accessibility';
+import { canOpenStoreListing, openStoreListing } from '../lib/review';
 import { formatDayLabel, formatStorageTime, fromStorageTime, toStorageTime } from '../lib/datetime';
 import { cardShadow, iconSize, radius, spacing } from '../lib/theme';
 import type { Profile, GlucoseUnit } from '../lib/types';
@@ -184,6 +185,11 @@ export default function SettingsScreen() {
     );
   };
 
+  const handleRateApp = async () => {
+    const opened = await openStoreListing();
+    if (!opened) snackbar.show('Could not open the Play Store.', { kind: 'error' });
+  };
+
   if (!profile) {
     return (
       <View style={[styles.loading, { backgroundColor: colors.background }]}>
@@ -332,6 +338,18 @@ export default function SettingsScreen() {
           icon="folder-open-outline"
         />
       </View>
+
+      {canOpenStoreListing ? (
+        <>
+          <SectionTitle>Enjoying VitalsTrack?</SectionTitle>
+          <View style={card}>
+            <Caption style={styles.helper}>
+              A review on Google Play helps other people find the app. It takes a minute.
+            </Caption>
+            <Button title="Rate VitalsTrack" variant="secondary" onPress={handleRateApp} icon="star-outline" />
+          </View>
+        </>
+      ) : null}
     </Screen>
   );
 }
