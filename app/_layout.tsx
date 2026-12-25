@@ -10,6 +10,7 @@ import { getDatabase, getProfile } from '../lib/db';
 import { colors, fontFamily, fontSize } from '../lib/theme';
 import { AccessibilityProvider } from '../lib/accessibility';
 import { SnackbarProvider } from '../components/Snackbar';
+import { AppUpdateProvider } from '../lib/appUpdate';
 
 Observe.configure({
   integrations: { 'expo-router': true },
@@ -57,43 +58,45 @@ function RootLayout() {
       <SafeAreaProvider>
         <AccessibilityProvider initialLargeText={initialLargeText}>
           <SnackbarProvider>
-            <StatusBar style="dark" />
-            <Stack
-              screenOptions={{
-                headerShown: false,
-                // Headers were 100% platform-default: system font, white bar sitting
-                // above the mint body, with a shadow line. Now they read as one surface.
-                headerStyle: { backgroundColor: colors.background },
-                headerTintColor: colors.primary,
-                headerTitleStyle: {
-                  fontFamily: fontFamily.bold,
-                  fontSize: fontSize.bodyLg,
-                  color: colors.text,
-                },
-                headerShadowVisible: false,
-                headerBackButtonDisplayMode: 'minimal',
-                contentStyle: { backgroundColor: colors.background },
-              }}
-            >
-              <Stack.Screen name="(tabs)" />
-              <Stack.Screen name="onboarding" />
-              <Stack.Screen
-                name="add-reading"
-                options={{ presentation: 'modal', headerShown: true, title: 'Add reading' }}
-              />
-              <Stack.Screen
-                name="reading/[id]"
-                options={{ presentation: 'modal', headerShown: true, title: 'Edit reading' }}
-              />
-              <Stack.Screen
-                name="blood-pressure/[id]"
-                options={{ presentation: 'modal', headerShown: true, title: 'Edit blood pressure' }}
-              />
-              <Stack.Screen name="medications" options={{ headerShown: true, title: 'Medications' }} />
-              <Stack.Screen name="a1c" options={{ headerShown: true, title: 'A1C log' }} />
-              <Stack.Screen name="export" options={{ headerShown: true, title: 'Export for doctor' }} />
-              <Stack.Screen name="settings" options={{ headerShown: true, title: 'Settings' }} />
-            </Stack>
+            <AppUpdateProvider>
+              <StatusBar style="dark" />
+              <Stack
+                screenOptions={{
+                  headerShown: false,
+                  // Headers were 100% platform-default: system font, white bar sitting
+                  // above the mint body, with a shadow line. Now they read as one surface.
+                  headerStyle: { backgroundColor: colors.background },
+                  headerTintColor: colors.primary,
+                  headerTitleStyle: {
+                    fontFamily: fontFamily.bold,
+                    fontSize: fontSize.bodyLg,
+                    color: colors.text,
+                  },
+                  headerShadowVisible: false,
+                  headerBackButtonDisplayMode: 'minimal',
+                  contentStyle: { backgroundColor: colors.background },
+                }}
+              >
+                <Stack.Screen name="(tabs)" />
+                <Stack.Screen name="onboarding" />
+                <Stack.Screen
+                  name="add-reading"
+                  options={{ presentation: 'modal', headerShown: true, title: 'Add reading' }}
+                />
+                <Stack.Screen
+                  name="reading/[id]"
+                  options={{ presentation: 'modal', headerShown: true, title: 'Edit reading' }}
+                />
+                <Stack.Screen
+                  name="blood-pressure/[id]"
+                  options={{ presentation: 'modal', headerShown: true, title: 'Edit blood pressure' }}
+                />
+                <Stack.Screen name="medications" options={{ headerShown: true, title: 'Medications' }} />
+                <Stack.Screen name="a1c" options={{ headerShown: true, title: 'A1C log' }} />
+                <Stack.Screen name="export" options={{ headerShown: true, title: 'Export for doctor' }} />
+                <Stack.Screen name="settings" options={{ headerShown: true, title: 'Settings' }} />
+              </Stack>
+            </AppUpdateProvider>
           </SnackbarProvider>
         </AccessibilityProvider>
       </SafeAreaProvider>
