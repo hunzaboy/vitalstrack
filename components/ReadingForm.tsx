@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import { ScrollView, StyleSheet, View, KeyboardAvoidingView, Platform, Pressable } from 'react-native';
+import type { ScrollViewInstance } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Field } from './Field';
 import { ChoicePicker } from './ChoicePicker';
@@ -43,7 +44,7 @@ const LIMITS: Record<GlucoseUnit, { min: number; max: number; example: string }>
 export function ReadingForm({ initial, unit, onSubmit, onDelete, submitLabel }: ReadingFormProps) {
   const { colors, scale } = useAccessibility();
   const snackbar = useSnackbar();
-  const scroller = useRef<ScrollView>(null);
+  const scroller = useRef<ScrollViewInstance>(null);
   const activeUnit = initial?.unit ?? unit;
   const limits = LIMITS[activeUnit];
 
