@@ -17,7 +17,7 @@ import expo.modules.kotlin.modules.ModuleDefinition
 private const val EVENT_STATUS = "onStatusChange"
 
 private class AppUpdateException(cause: Throwable?) :
-  CodedException("ERR_APP_UPDATE", "Google Play update request failed: ${cause?.message}", cause)
+  CodedException("ERR_APP_UPDATE", "Google Play update request failed: ${cause?.message ?: "update not available"}", cause)
 
 /**
  * Google Play "flexible" in-app updates: the download runs in the background
@@ -74,8 +74,16 @@ class AppUpdateModule : Module() {
           promise.reject(AppUpdateException(task.exception))
           return@addOnCompleteListener
         }
+        val info = task.result
+        // The offer may have gone since the last check. JS falls back to the store listing.
+        if (info.updateAvailability() != UpdateAvailability.UPDATE_AVAILABLE ||
+          !info.isUpdateTypeAllowed(AppUpdateType.FLEXIBLE)
+        ) {
+          promise.reject(AppUpdateException(null))
+          return@addOnCompleteListener
+        }
         val flow = manager.startUpdateFlow(
-          task.result,
+          info,
           activity,
           AppUpdateOptions.defaultOptions(AppUpdateType.FLEXIBLE)
         )
