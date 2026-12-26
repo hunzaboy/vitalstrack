@@ -359,7 +359,7 @@ export async function savePreparedExport(preparedExport: PreparedExport): Promis
   }
 
   const destination = directory.createFile(preparedExport.filename, preparedExport.mimeType);
-  destination.write(await preparedExport.file.bytes());
+  await destination.write(await preparedExport.file.bytes());
   return destination.uri;
 }
 

@@ -20,6 +20,8 @@ import {
   cancelDailyReminder,
 } from '../lib/notifications';
 import { useAccessibility } from '../lib/accessibility';
+import { canOpenStoreListing, openStoreListing } from '../lib/review';
+import { useAppUpdate } from '../lib/appUpdate';
 import { formatDayLabel, formatStorageTime, fromStorageTime, toStorageTime } from '../lib/datetime';
 import { cardShadow, iconSize, radius, spacing } from '../lib/theme';
 import type { Profile, GlucoseUnit } from '../lib/types';
@@ -30,6 +32,7 @@ export default function SettingsScreen() {
   const { largeText, setLargeText, colors } = useAccessibility();
   const snackbar = useSnackbar();
   const { deliver } = useExportDelivery();
+  const { status: updateStatus, startUpdate, restartToUpdate } = useAppUpdate();
 
   const [profile, setProfile] = useState<Profile | null>(null);
   const [name, setName] = useState('');
@@ -184,6 +187,11 @@ export default function SettingsScreen() {
     );
   };
 
+  const handleRateApp = async () => {
+    const opened = await openStoreListing();
+    if (!opened) snackbar.show('Could not open the Play Store.', { kind: 'error' });
+  };
+
   if (!profile) {
     return (
       <View style={[styles.loading, { backgroundColor: colors.background }]}>
@@ -332,6 +340,39 @@ export default function SettingsScreen() {
           icon="folder-open-outline"
         />
       </View>
+
+      {updateStatus !== 'none' ? (
+        <>
+          <SectionTitle>App update</SectionTitle>
+          <View style={card}>
+            {updateStatus === 'downloading' ? (
+              <Caption>Downloading the new version. You can keep using the app.</Caption>
+            ) : updateStatus === 'downloaded' ? (
+              <>
+                <Caption style={styles.helper}>The new version is ready. Your readings are kept.</Caption>
+                <Button title="Restart to update" onPress={restartToUpdate} icon="refresh" />
+              </>
+            ) : (
+              <>
+                <Caption style={styles.helper}>A new version is available on Google Play.</Caption>
+                <Button title="Update now" onPress={startUpdate} icon="download-outline" />
+              </>
+            )}
+          </View>
+        </>
+      ) : null}
+
+      {canOpenStoreListing ? (
+        <>
+          <SectionTitle>Rate the app</SectionTitle>
+          <View style={card}>
+            <Caption style={styles.helper}>
+              A review on Google Play helps other people find the app. It takes a minute.
+            </Caption>
+            <Button title="Rate VitalsTrack" variant="secondary" onPress={handleRateApp} icon="star-outline" />
+          </View>
+        </>
+      ) : null}
     </Screen>
   );
 }

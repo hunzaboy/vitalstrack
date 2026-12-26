@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
+import type { ScrollViewInstance } from 'react-native';
 import { Field } from './Field';
 import { DateTimeField } from './DateTimeField';
 import { Button } from './Button';
@@ -20,7 +21,7 @@ interface BloodPressureFormProps {
 export function BloodPressureForm({ initial, onSubmit, onDelete, submitLabel }: BloodPressureFormProps) {
   const { colors } = useAccessibility();
   const snackbar = useSnackbar();
-  const scroller = useRef<ScrollView>(null);
+  const scroller = useRef<ScrollViewInstance>(null);
   const [systolic, setSystolic] = useState(initial ? String(initial.systolic) : '');
   const [diastolic, setDiastolic] = useState(initial ? String(initial.diastolic) : '');
   const [date, setDate] = useState(initial?.date ?? new Date().toISOString());

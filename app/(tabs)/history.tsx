@@ -108,7 +108,7 @@ export default function History() {
                 onPress={() => router.push('/add-reading')}
                 style={styles.addButton}
               />
-            ) : null
+            ) : undefined
           }
           refreshControl={
             <RefreshControl
@@ -147,7 +147,7 @@ export default function History() {
                   style={styles.emptyButton}
                 />
               </View>
-            ) : null
+            ) : undefined
           }
           renderItem={({ item }) => (
             <Pressable

@@ -9,6 +9,7 @@ import { addReading } from '../lib/readings';
 import { addBloodPressureEntry } from '../lib/bloodPressure';
 import { getProfile } from '../lib/db';
 import { savePhotoFromUri } from '../lib/photos';
+import { maybeRequestReview } from '../lib/review';
 import { useAccessibility } from '../lib/accessibility';
 import type { GlucoseUnit } from '../lib/types';
 
@@ -49,6 +50,7 @@ export default function AddReadingScreen() {
             await addBloodPressureEntry(data);
             router.back();
             snackbar.show('Blood pressure saved.', { kind: 'success' });
+            void maybeRequestReview();
           }}
         />
       ) : (
@@ -60,6 +62,7 @@ export default function AddReadingScreen() {
             await addReading({ ...data, photo_uri: photoUri });
             router.back();
             snackbar.show('Reading saved.', { kind: 'success' });
+            void maybeRequestReview();
           }}
         />
       )}

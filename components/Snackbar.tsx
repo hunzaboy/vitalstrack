@@ -49,12 +49,15 @@ export function SnackbarProvider({ children }: { children: ReactNode }) {
     setToast({ id: nextId.current++, message, ...options });
   }, []);
 
+  // Only clears its own toast: an action can show a new one while the old animates out.
+  const dismiss = (id: number) => setToast((current) => (current?.id === id ? null : current));
+
   const value = useMemo(() => ({ show }), [show]);
 
   return (
     <SnackbarContext.Provider value={value}>
       {children}
-      {toast ? <Snack key={toast.id} toast={toast} onDismiss={() => setToast(null)} /> : null}
+      {toast ? <Snack key={toast.id} toast={toast} onDismiss={() => dismiss(toast.id)} /> : null}
     </SnackbarContext.Provider>
   );
 }

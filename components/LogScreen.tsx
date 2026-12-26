@@ -71,7 +71,7 @@ export function LogScreen<T>({
                 {emptyText}
               </AppText>
             </View>
-          ) : null
+          ) : undefined
         }
         renderItem={({ item }) => (
           <ListRow
